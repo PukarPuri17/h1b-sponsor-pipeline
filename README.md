@@ -73,6 +73,10 @@ Most certified entry-level tech filings: Meta (269), Amazon.com Services (202), 
 - The same company files under several legal entities (Amazon.com Services, Amazon Web Services,
   Amazon Development Center), which are kept separate for now.
 
+## Author
+
+**Pukar Puri**: [GitHub](https://github.com/PukarPuri17) · [LinkedIn](https://www.linkedin.com/in/pukar-puri-pp2003) · [Portfolio](https://pukarpuri17.github.io)
+
 ## Status
 
 - [x] Project setup
