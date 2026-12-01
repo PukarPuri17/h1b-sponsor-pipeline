@@ -50,11 +50,35 @@ python -m pipeline.transform
 pytest
 ```
 
+## First results (FY2026 Q4, one quarter)
+
+119,207 filings loaded → 103,500 certified H-1B cases after filtering and de-duplication.
+Entry level means prevailing wage Level I, full-time.
+
+| Job family | Entry-level positions requested | Employers | Median yearly wage |
+|---|---|---|---|
+| Software developer | 3,755 | 1,265 | $103,397 |
+| Data scientist | 2,663 | 450 | $90,000 |
+| Database / data engineering | 296 | 125 | $97,686 |
+| QA / test | 215 | 141 | $82,000 |
+| Systems analyst | 196 | 162 | $84,943 |
+| IT support / network | 129 | 85 | $79,666 |
+
+Most certified entry-level tech filings: Meta (269), Amazon.com Services (202), Deloitte Consulting (157), Walmart (78).
+
+**Data issues found and handled**
+- One filing can request up to 100 positions (Databricks filed 32 × 100), so employers are ranked by
+  filings, and `positions_requested` is treated as an upper bound.
+- Source typos produce impossible wages (max $762M a year); the mart keeps $20k–$1M.
+- The same company files under several legal entities (Amazon.com Services, Amazon Web Services,
+  Amazon Development Center), which are kept separate for now.
+
 ## Status
 
 - [x] Project setup
 - [x] Extract: Excel to Parquet
 - [x] Load into DuckDB
 - [x] Transform models (staging, fact, entry-level sponsors mart)
-- [ ] Data-quality tests
+- [x] Data-quality tests on the real warehouse
+- [ ] More quarters (FY2024–FY2026) for trends
 - [ ] Scheduled CI run

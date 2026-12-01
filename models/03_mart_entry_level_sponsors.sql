@@ -6,7 +6,9 @@ SELECT
     job_family,
     worksite_state,
     count(*)                                   AS certified_filings,
-    sum(coalesce(worker_positions, 1))         AS positions,
+    -- Upper bound only: one filing can request up to 100 positions (e.g. 32 Databricks
+    -- filings x 100 in FY2026 Q4), so rank employers by certified_filings, not by this.
+    sum(coalesce(worker_positions, 1))         AS positions_requested,
     round(median(annual_wage))                 AS median_annual_wage,
     min(decision_date)                         AS first_decision,
     max(decision_date)                         AS last_decision
