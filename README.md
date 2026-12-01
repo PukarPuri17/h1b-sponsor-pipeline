@@ -46,6 +46,7 @@ pip install -r requirements.txt
 # put one or more LCA_Disclosure_Data_FY20XX_QX.xlsx files in data/raw/
 python -m pipeline.extract
 python -m pipeline.load
+python -m pipeline.transform
 pytest
 ```
 
@@ -54,6 +55,6 @@ pytest
 - [x] Project setup
 - [x] Extract: Excel to Parquet
 - [x] Load into DuckDB
-- [ ] Transform models
+- [x] Transform models (staging, fact, entry-level sponsors mart)
 - [ ] Data-quality tests
 - [ ] Scheduled CI run
