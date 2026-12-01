@@ -1,5 +1,7 @@
 # H-1B Sponsor Data Pipeline
 
+[![Tests](https://github.com/PukarPuri17/h1b-sponsor-pipeline/actions/workflows/tests.yml/badge.svg)](https://github.com/PukarPuri17/h1b-sponsor-pipeline/actions/workflows/tests.yml)
+
 A data pipeline that turns the U.S. Department of Labor's public H-1B filing records
 (Labor Condition Applications, or LCAs) into a clean, queryable warehouse, to answer
 questions like: **which employers sponsor entry-level computer science roles, where,
@@ -85,4 +87,4 @@ Most certified entry-level tech filings: Meta (269), Amazon.com Services (202), 
 - [x] Transform models (staging, fact, entry-level sponsors mart)
 - [x] Data-quality tests on the real warehouse
 - [ ] More quarters (FY2024–FY2026) for trends
-- [ ] Scheduled CI run
+- [x] CI: GitHub Actions runs the tests on every push and weekly (Python 3.12 and 3.13)
