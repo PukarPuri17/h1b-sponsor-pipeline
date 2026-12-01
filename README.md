@@ -52,8 +52,8 @@ pytest
 ## Status
 
 - [x] Project setup
-- [ ] Extract: Excel to Parquet
-- [ ] Load into DuckDB
+- [x] Extract: Excel to Parquet
+- [x] Load into DuckDB
 - [ ] Transform models
 - [ ] Data-quality tests
 - [ ] Scheduled CI run
