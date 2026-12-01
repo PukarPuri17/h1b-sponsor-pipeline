@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+.pytest_cache/
+# Raw DOL files and the built warehouse are large; they are rebuilt, not committed
+data/raw/*
+!data/raw/.gitkeep
+data/warehouse/*
+!data/warehouse/.gitkeep
