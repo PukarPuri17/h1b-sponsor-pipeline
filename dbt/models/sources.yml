@@ -1,0 +1,14 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: main
+    description: Tables written by pipeline.load.
+    tables:
+      - name: raw_lca
+        description: Every row of every staged quarterly DOL file, as text, plus _staged_file and _loaded_at.
+        columns:
+          - name: case_number
+            tests: [not_null]
+          - name: _loaded_at
+            tests: [not_null]

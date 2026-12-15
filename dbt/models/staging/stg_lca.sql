@@ -28,5 +28,7 @@ SELECT
     try_cast(total_worker_positions AS INTEGER)                AS worker_positions,
     fiscal_year,
     fiscal_quarter,
-    source_file
-FROM raw_lca
+    source_file,
+    _staged_file,
+    _loaded_at
+FROM {{ source('raw', 'raw_lca') }}

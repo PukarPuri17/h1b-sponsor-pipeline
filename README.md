@@ -19,25 +19,41 @@ downloads, so files are downloaded by hand into `data/raw/`.
 ## Architecture
 
 ```
-data/raw/*.xlsx  ──extract──▶  data/warehouse/staging/*.parquet  ──load──▶  DuckDB warehouse
-                                                                              │
-                                                       transform (SQL models) ▼
-                                                        clean tables + marts
-                                                              │
-                                                   data-quality tests (pytest)
+data/raw/*.xlsx ──extract──▶ staging/*.parquet ──load (incremental)──▶ DuckDB raw_lca ──dbt build──▶ stg_lca
+                                                     │                                                    │
+                                              load_log (SHA-256                       fct_h1b_certified (incremental)
+                                              per staged file)                                            │
+                                                                               mart_entry_level_sponsors (table)
+
+Orchestrated by Dagster: a sensor starts a run when a new DOL workbook lands, a weekly schedule re-runs as a
+safety net, and every dbt test shows up as an asset check.
 ```
 
 | Layer | What it does |
 |---|---|
 | **Extract** | Reads each quarterly workbook once and converts it to Parquet (fast, typed, compressed) |
-| **Load** | Loads all Parquet files into a `raw_lca` table in DuckDB, tagged with fiscal year and quarter |
-| **Transform** | SQL models: standardize employer names, filter to certified H-1B cases, compute annual wages |
-| **Marts** | Analysis-ready tables, such as sponsors of entry-level software roles by state |
-| **Tests** | Data-quality checks: required columns, no duplicate case numbers, wages in a sane range |
+| **Load** | Adds only new or changed Parquet files to `raw_lca`; each file's SHA-256 is kept in `load_log`, a changed file replaces only its own rows, and a column that appears in a newer year is added instead of breaking the load |
+| **Transform (dbt)** | `stg_lca` types and cleans every row; `fct_h1b_certified` keeps certified H-1B cases, one per case, wages yearly; `mart_entry_level_sponsors` ranks entry-level sponsors |
+| **Data tests (dbt)** | Unique and not-null keys, accepted job families and quarters, wages in a sane range, unique mart grain; a failed test stops the models downstream of it |
+| **Orchestration (Dagster)** | Extract, load and each dbt model are assets with lineage; new-file sensor, weekly schedule |
+| **Tests (pytest)** | Unit tests per stage, incremental scenarios, the Dagster job end to end, and checks on the real warehouse |
+
+### How the incremental fact table works
+
+`fct_h1b_certified` is a dbt incremental model (`delete+insert` on `case_number`). A run looks only at cases
+that appear in files loaded since the last run, but for those cases it considers **every** staged row,
+older quarters included, and keeps the latest decision. So:
+
+- a new quarter adds its cases and updates cases that got a later decision;
+- backfilling an older quarter never overwrites a newer decision;
+- a test checks that an incremental run gives exactly the same table as `--full-refresh`.
+
+Known limit: if DOL republishes a file with a case *removed*, the incremental run keeps that case. Run
+`python -m pipeline.transform --full-refresh` after such a correction.
 
 ## Tech
 
-Python, DuckDB, SQL, Parquet, pytest, GitHub Actions
+Python, SQL, DuckDB, dbt (dbt-duckdb), Dagster, Parquet, pytest, GitHub Actions
 
 ## Run it
 
@@ -46,11 +62,21 @@ python -m venv .venv
 .venv\Scripts\activate          # Windows
 pip install -r requirements.txt
 # put one or more LCA_Disclosure_Data_FY20XX_QX.xlsx files in data/raw/
+
+# one run, step by step
 python -m pipeline.extract
 python -m pipeline.load
-python -m pipeline.transform
+python -m pipeline.transform     # dbt build: models + data tests
+
+# or the whole job through Dagster (UI at http://localhost:3000)
+dagster dev -m orchestration.definitions
+dagster job execute -m orchestration.definitions -j refresh_warehouse
+
 pytest
 ```
+
+On the full FY2026 Q4 file (119,207 rows) the Dagster job runs in about 40 seconds on a laptop; a rerun
+with no new file skips the load and processes 0 rows in the fact table.
 
 ## First results (FY2026 Q4, one quarter)
 
@@ -86,5 +112,8 @@ Most certified entry-level tech filings: Meta (269), Amazon.com Services (202), 
 - [x] Load into DuckDB
 - [x] Transform models (staging, fact, entry-level sponsors mart)
 - [x] Data-quality tests on the real warehouse
+- [x] dbt models and tests, with an incremental fact table
+- [x] Incremental raw loads (file fingerprints, schema drift handled)
+- [x] Dagster orchestration: assets, asset checks, new-file sensor, weekly schedule
 - [ ] More quarters (FY2024–FY2026) for trends
 - [x] CI: GitHub Actions runs the tests on every push and weekly (Python 3.12 and 3.13)

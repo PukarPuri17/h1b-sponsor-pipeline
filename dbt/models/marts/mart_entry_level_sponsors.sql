@@ -12,7 +12,7 @@ SELECT
     round(median(annual_wage))                 AS median_annual_wage,
     min(decision_date)                         AS first_decision,
     max(decision_date)                         AS last_decision
-FROM fct_h1b_certified
+FROM {{ ref('fct_h1b_certified') }}
 WHERE pw_wage_level = 'I'
   AND is_full_time
   AND job_family NOT IN ('Non-tech', 'Other computer / math')

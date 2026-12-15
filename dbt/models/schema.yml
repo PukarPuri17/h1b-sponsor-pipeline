@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: stg_lca
+    description: Typed and cleaned raw filings, one row per staged row; nothing dropped.
+    columns:
+      - name: case_number
+        tests: [not_null]
+      - name: fiscal_quarter
+        tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4]
+
+  - name: fct_h1b_certified
+    description: Certified H-1B filings, one row per case (latest decision), wages converted to yearly.
+    columns:
+      - name: case_number
+        tests: [unique, not_null]
+      - name: decision_date
+        tests: [not_null]
+      - name: employer_key
+        tests: [not_null]
+      - name: job_family
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['Software developer', 'QA / test', 'Data scientist', 'Database / data engineering',
+                         'Systems analyst', 'Information security', 'IT support / network',
+                         'Other computer / math', 'Non-tech']
+
+  - name: mart_entry_level_sponsors
+    description: Employers that sponsor entry-level (Level I) full-time tech roles, by job family and state.
+    tests:
+      - unique_combination:
+          arguments:
+            columns: [employer_key, job_family, worksite_state]
+    columns:
+      - name: certified_filings
+        tests: [not_null]

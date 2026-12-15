@@ -1,0 +1,9 @@
+# The warehouse path comes from H1B_DUCKDB_PATH so tests and Dagster can point dbt at another file.
+# Default: the project's warehouse, relative to this dbt/ folder.
+h1b:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('H1B_DUCKDB_PATH', '../data/warehouse/h1b.duckdb') }}"
+      threads: 1
